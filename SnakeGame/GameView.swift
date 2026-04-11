@@ -214,6 +214,7 @@ struct GameView: View {
                 .foregroundStyle(.white.opacity(0.6))
 
             difficultyPicker
+            speedPicker
 
             Button {
                 game.startGame()
@@ -249,6 +250,7 @@ struct GameView: View {
             }
 
             difficultyPicker
+            speedPicker
 
             Button {
                 game.startGame()
@@ -268,7 +270,7 @@ struct GameView: View {
         .background(.ultraThinMaterial.opacity(0.8))
     }
 
-    // MARK: - Difficulty Picker
+    // MARK: - Settings Pickers
 
     private var difficultyPicker: some View {
         Picker("Difficulty", selection: $game.difficulty) {
@@ -281,11 +283,29 @@ struct GameView: View {
         .padding(.top, 4)
     }
 
+    private var speedPicker: some View {
+        VStack(spacing: 4) {
+            Text("Speed: \(game.speed)")
+                .font(.subheadline.bold())
+                .foregroundStyle(.white.opacity(0.8))
+            HStack(spacing: 12) {
+                Text("1").font(.caption).foregroundStyle(.white.opacity(0.4))
+                Slider(value: Binding(
+                    get: { Double(game.speed) },
+                    set: { game.speed = Int($0) }
+                ), in: 1...10, step: 1)
+                .tint(snakeHeadColor)
+                .frame(width: 180)
+                Text("10").font(.caption).foregroundStyle(.white.opacity(0.4))
+            }
+        }
+    }
+
     // MARK: - Timer
 
     private func startTimer() {
         stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { _ in
+        timer = Timer.scheduledTimer(withTimeInterval: game.tickInterval, repeats: true) { _ in
             let ateFoodBefore = game.food
             game.tick()
 

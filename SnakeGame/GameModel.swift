@@ -53,6 +53,11 @@ class GameModel {
     var highScore: Int = 0
     var state: GameState = .waiting
     var difficulty: Difficulty = .normal
+    var speed: Int = 5
+
+    var tickInterval: TimeInterval {
+        0.05 + Double(10 - speed) * 0.014
+    }
 
     init(columns: Int = 20, rows: Int = 30) {
         self.columns = columns
