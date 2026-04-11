@@ -18,6 +18,22 @@ enum Direction {
     }
 }
 
+enum Difficulty: String, CaseIterable {
+    case easy
+    case normal
+
+    var label: String {
+        switch self {
+        case .easy: return "Easy"
+        case .normal: return "Normal"
+        }
+    }
+
+    var highScoreKey: String {
+        return "highScore_\(rawValue)"
+    }
+}
+
 enum GameState {
     case waiting    // Before first game
     case playing
@@ -36,11 +52,12 @@ class GameModel {
     var score: Int = 0
     var highScore: Int = 0
     var state: GameState = .waiting
+    var difficulty: Difficulty = .normal
 
     init(columns: Int = 20, rows: Int = 30) {
         self.columns = columns
         self.rows = rows
-        self.highScore = UserDefaults.standard.integer(forKey: "highScore")
+        self.highScore = UserDefaults.standard.integer(forKey: Difficulty.normal.highScoreKey)
         resetGame()
     }
 
@@ -59,6 +76,7 @@ class GameModel {
     }
 
     func startGame() {
+        highScore = UserDefaults.standard.integer(forKey: difficulty.highScoreKey)
         resetGame()
         state = .playing
     }
@@ -85,10 +103,15 @@ class GameModel {
         case .right: newHead = Position(x: head.x + 1, y: head.y)
         }
 
-        // Check wall collision
+        // Wall collision: wrap in easy mode, end game in normal mode
         if newHead.x < 0 || newHead.x >= columns || newHead.y < 0 || newHead.y >= rows {
-            endGame()
-            return
+            if difficulty == .easy {
+                newHead.x = (newHead.x + columns) % columns
+                newHead.y = (newHead.y + rows) % rows
+            } else {
+                endGame()
+                return
+            }
         }
 
         // Check self collision
@@ -112,7 +135,7 @@ class GameModel {
         state = .gameOver
         if score > highScore {
             highScore = score
-            UserDefaults.standard.set(highScore, forKey: "highScore")
+            UserDefaults.standard.set(highScore, forKey: difficulty.highScoreKey)
         }
     }
 

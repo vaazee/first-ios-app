@@ -213,6 +213,8 @@ struct GameView: View {
                 .font(.callout)
                 .foregroundStyle(.white.opacity(0.6))
 
+            difficultyPicker
+
             Button {
                 game.startGame()
                 startTimer()
@@ -246,6 +248,8 @@ struct GameView: View {
                     .foregroundStyle(.yellow)
             }
 
+            difficultyPicker
+
             Button {
                 game.startGame()
                 startTimer()
@@ -262,6 +266,19 @@ struct GameView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.ultraThinMaterial.opacity(0.8))
+    }
+
+    // MARK: - Difficulty Picker
+
+    private var difficultyPicker: some View {
+        Picker("Difficulty", selection: $game.difficulty) {
+            ForEach(Difficulty.allCases, id: \.self) { difficulty in
+                Text(difficulty.label).tag(difficulty)
+            }
+        }
+        .pickerStyle(.segmented)
+        .frame(width: 200)
+        .padding(.top, 4)
     }
 
     // MARK: - Timer
