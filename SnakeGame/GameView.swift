@@ -4,6 +4,7 @@ struct GameView: View {
     @State private var game = GameModel()
     @State private var timer: Timer?
     @State private var showDPad = true
+    @State private var showQuitConfirmation = false
     @Environment(\.scenePhase) private var scenePhase
 
     // Neon color theme
@@ -56,6 +57,22 @@ struct GameView: View {
                 startTimer()
             }
         }
+        .confirmationDialog(
+            "Quit to menu?",
+            isPresented: $showQuitConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Quit", role: .destructive) {
+                game.quitToMenu()
+            }
+            Button("Keep Playing", role: .cancel) {
+                if game.state == .playing {
+                    startTimer()
+                }
+            }
+        } message: {
+            Text("Your current game will end.")
+        }
     }
 
     // MARK: - Score Bar
@@ -69,12 +86,22 @@ struct GameView: View {
             Spacer()
 
             if game.state == .playing {
-                Button {
-                    showDPad.toggle()
-                } label: {
-                    Image(systemName: showDPad ? "gamecontroller.fill" : "gamecontroller")
-                        .font(.title3)
-                        .foregroundStyle(.white.opacity(0.6))
+                HStack(spacing: 20) {
+                    Button {
+                        stopTimer()
+                        showQuitConfirmation = true
+                    } label: {
+                        Image(systemName: "house.fill")
+                            .font(.title3)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    Button {
+                        showDPad.toggle()
+                    } label: {
+                        Image(systemName: showDPad ? "gamecontroller.fill" : "gamecontroller")
+                            .font(.title3)
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
                 }
             }
 

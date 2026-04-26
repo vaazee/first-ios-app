@@ -92,6 +92,11 @@ class GameModel {
         state = .playing
     }
 
+    func quitToMenu() {
+        state = .waiting
+        resetGame()
+    }
+
     func changeDirection(_ newDirection: Direction) {
         // Prevent 180-degree turns
         if newDirection.opposite != direction {
