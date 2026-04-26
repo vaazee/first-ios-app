@@ -56,7 +56,13 @@ class GameModel {
     var speed: Int = 5
 
     var tickInterval: TimeInterval {
-        0.05 + Double(10 - speed) * 0.014
+        // Speed 1 = 0.40s/block (toddler slowest), 5 = 0.12s, 10 = 0.05s.
+        // Two linear segments so the slow end has more granularity.
+        if speed <= 5 {
+            return 0.40 - Double(speed - 1) * 0.07
+        } else {
+            return 0.12 - Double(speed - 5) * 0.014
+        }
     }
 
     init(columns: Int = 20, rows: Int = 30) {
